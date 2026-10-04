@@ -1,0 +1,47 @@
+{
+  "user": {
+    "tenant_id": "acme",
+    "principal_id": "user:123",
+    "kind": "human",
+    "roles": [
+      "github:read"
+    ]
+  },
+  "agent": {
+    "tenant_id": "acme",
+    "principal_id": "agent:researcher",
+    "kind": "agent",
+    "roles": [
+      "github:read"
+    ]
+  },
+  "delegation": [
+    {
+      "from_principal": "user:123",
+      "to_principal": "agent:researcher",
+      "capabilities": [
+        "github:read"
+      ],
+      "purpose": "research",
+      "depth": 1
+    }
+  ],
+  "provenance": [
+    {
+      "origin": "https://example.invalid/page",
+      "source_type": "web",
+      "trust": "UNTRUSTED",
+      "lineage": [
+        "task:42"
+      ]
+    }
+  ],
+  "action": {
+    "tool": "github",
+    "operation": "read",
+    "resource": "repo:X",
+    "environment": "production",
+    "classification": "INTERNAL",
+    "side_effect": false
+  }
+}

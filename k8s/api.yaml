@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: zero-trust-control-plane, namespace: agent-zero-trust}
+spec:
+  replicas: 3
+  selector: {matchLabels: {app: zero-trust-control-plane}}
+  template:
+    metadata: {labels: {app: zero-trust-control-plane}}
+    spec:
+      containers:
+      - name: api
+        image: agent-zero-trust-security-control-plane:latest
+        ports: [{containerPort: 8000}]
+        securityContext: {runAsNonRoot: true, allowPrivilegeEscalation: false, readOnlyRootFilesystem: true}
