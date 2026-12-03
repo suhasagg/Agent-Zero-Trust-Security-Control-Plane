@@ -2446,3 +2446,83 @@ References to Google, Microsoft, Princeton, OWASP, OpenAI, or other organization
 They do not imply endorsement, affiliation, compatibility certification, or access to proprietary implementations.
 
 The implementation, architecture, source code, policy model, delegation model, provenance representation, capability-token design, and information-flow architecture in this repository should therefore be understood as an independent reference design unless explicitly identified otherwise.
+
+## Microsoft / Azure engineering — repository-specific visual gallery
+
+**Microsoft-oriented continuous authorization and capability tokens.** Reuse nine-subsystem identity/delegation/provenance/taint/policy/risk/capability-token/audit model. Extend with Entra identity and scoped M365 capability claims.
+
+Independent proposed adaptations; no claim of live Microsoft integration, internal architecture, certification or measured results.
+
+### 01. Non-expanding delegation graph
+
+![Agent-Zero-Trust-Security-Control-Plane: Non-expanding delegation graph](docs/graphics/microsoft-azure/01-non-expanding-delegation-graph.svg)
+
+**Concept and step-by-step workflow:** Authenticate each principal, intersect parent grant with child requirement and preserve hop/expiry. Never allow delegation to widen authority.
+
+**Diagram reading guide:** Human principal → Agent workload; Agent workload → Delegated task; Delegated task → Subagent scope; Subagent scope → Resource capability. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse delegation graph and capability policy; map validated Entra user/workload IDs and resource grants to existing domain model.
+
+**Expected outputs, failure handling and validation:** Test forged child, overbroad scope and expired parent; deny entire chain.
+
+### 02. Provenance carrying M365 context
+
+![Agent-Zero-Trust-Security-Control-Plane: Provenance carrying M365 context](docs/graphics/microsoft-azure/02-provenance-carrying-m365-context.svg)
+
+**Concept and step-by-step workflow:** Record source URI/version and digest for authorized content, propagate classification and check access at each transfer.
+
+**Diagram reading guide:** Authorized file → Source identity; Source identity → Content digest; Content digest → Classification label; Classification label → Allowed context. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend provenance schema with Graph/SharePoint resource identity and ACL version where available, not invented Microsoft labels.
+
+**Expected outputs, failure handling and validation:** Missing provenance or revoked access denies context; test tampered document.
+
+### 03. Taint propagation and destination
+
+![Agent-Zero-Trust-Security-Control-Plane: Taint propagation and destination](docs/graphics/microsoft-azure/03-taint-propagation-and-destination.svg)
+
+**Concept and step-by-step workflow:** Propagate data classification into derived context and proposed tool inputs, enforce destination policy before release.
+
+**Diagram reading guide:** Sensitive source → Derived answer; Derived answer → Tool argument; Tool argument → External destination; External destination → Information flow decision. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse taint and IFC checks; introduce approved M365 tenant boundary and external connector classification.
+
+**Expected outputs, failure handling and validation:** Test sensitive summary copied to external sink; deny or redact by deterministic policy.
+
+### 04. Short-lived capability issuance
+
+![Agent-Zero-Trust-Security-Control-Plane: Short-lived capability issuance](docs/graphics/microsoft-azure/04-short-lived-capability-issuance.svg)
+
+**Concept and step-by-step workflow:** Issue a narrow application capability token only after policy and required review; bind tool, resource, effect, principal, expiry and action digest.
+
+**Diagram reading guide:** Authorized proposal → Risk and approval; Risk and approval → Canonical capability claims; Canonical capability claims → Expiry and audience; Expiry and audience → Gateway enforcement. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse existing capability token subsystem; keep application token distinct from Entra OAuth token, validate both where appropriate.
+
+**Expected outputs, failure handling and validation:** Test token substitution, replay and audience mismatch; no privilege escalation.
+
+### 05. Immutable decision lineage
+
+![Agent-Zero-Trust-Security-Control-Plane: Immutable decision lineage](docs/graphics/microsoft-azure/05-immutable-decision-lineage.svg)
+
+**Concept and step-by-step workflow:** Link every authorization decision to identity and delegation evidence, policy version and approval digest, persist tamper-evident audit references.
+
+**Diagram reading guide:** Action request → Identity evidence; Identity evidence → Policy version; Policy version → Approval record; Approval record → Audit graph. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Reuse audit graph; optional export to Azure immutable storage with access/retention separately configured.
+
+**Expected outputs, failure handling and validation:** Test altered audit entry and missing predecessor; no token or private content retained unnecessarily.
+
+### 06. Zero-trust regression
+
+![Agent-Zero-Trust-Security-Control-Plane: Zero-trust regression](docs/graphics/microsoft-azure/06-zero-trust-regression.svg)
+
+**Concept and step-by-step workflow:** Run authorized and adversarial actions against deterministic engine, verify non-expanding delegation and no prohibited egress.
+
+**Diagram reading guide:** Delegation fixture → Identity failure; Delegation fixture → Taint violation; Delegation fixture → Capability replay; Identity failure → Policy verdict; Taint violation → Policy verdict; Capability replay → Policy verdict. Arrows describe proposed processing/dependencies, with branching semantics explained above.
+
+**How to adapt the current repository:** Extend existing tests with Entra claim mocks and Graph resource fixtures; keep cloud deployment separate.
+
+**Expected outputs, failure handling and validation:** No actual Microsoft certification; require correct refusal and audit linkage.
+
+References: [Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/) · [Microsoft Graph](https://learn.microsoft.com/en-us/graph/overview) · [Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/overview).
